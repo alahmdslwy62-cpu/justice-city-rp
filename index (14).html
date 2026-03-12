@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Justice City RP | مدينه العدالة </title>
+    <style>
+        :root {
+            --primary: #ff0000;
+            --bg-dark: #0f0f0f;
+            --card-bg: rgba(26, 26, 26, 0.95); 
+            --text-color: #ffffff;
+            --accent-red: #cc0000;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .video-background {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2; overflow: hidden;
+            background-color: black;
+        }
+
+        .video-background video {
+            min-width: 100%; min-height: 100%;
+            width: auto; height: auto;
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            filter: none; 
+        }
+
+        .video-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.2); 
+            z-index: -1;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: transparent; 
+            position: absolute; 
+            top: 0;
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 1000;
+            border-bottom: none; 
+        }
+
+        .logo img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+        
+        .nav-links { 
+            list-style: none; 
+            display: flex; 
+            gap: 40px; 
+            margin: 0; 
+            padding: 0; 
+            flex-grow: 1; 
+            justify-content: flex-end; 
+        }
+        .nav-links a { 
+            color: white; 
+            text-decoration: none; 
+            font-weight: bold; 
+            font-size: 1.1rem;
+            transition: 0.3s; 
+            cursor: pointer; 
+        }
+        .nav-links a:hover { color: var(--primary); }
+
+        .content-section { display: none; min-height: 100vh; animation: fadeIn 0.5s ease; position: relative; padding: 40px 0; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+        .hero { height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .hero h1 { font-size: 3.5rem; color: #ffffff; text-shadow: 0 0 20px rgba(255, 255, 255, 0.3); margin-bottom: 10px; }
+        .hero p { font-size: 1.2rem; margin-bottom: 25px; max-width: 700px; }
+
+        .streamers-container { padding: 80px 0; text-align: center; }
+        .streamers-grid { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-top: 40px; }
+        .s-card-link { text-decoration: none; }
+        .s-card {
+            background: #151515; 
+            width: 210px; height: 240px;
+            border-radius: 12px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 1px solid #222;
+            transition: 0.4s;
+        }
+        .s-card:hover { transform: translateY(-10px); border-color: var(--primary); background: #1a1a1a; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+        .s-circle {
+            width: 100px; height: 100px; 
+            border-radius: 50%; border: 3px solid var(--primary);
+            padding: 3px; margin-bottom: 20px; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .s-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .s-card span { color: var(--primary); font-weight: bold; font-size: 1.2rem; }
+
+        .form-card { background: var(--card-bg); padding: 40px; border-radius: 12px; border: 1px solid #333; margin-top: 60px;}
+        .section-title { color: #ffffff; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 25px; font-size: 1.8rem; text-align: center; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #fff; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 12px; background: rgba(0,0,0,0.5); border: 1px solid #444; color: white; border-radius: 6px; box-sizing: border-box;
+        }
+        
+        .acc-item { background: var(--card-bg); margin-bottom: 15px; border-radius: 8px; border: 1px solid #444; overflow: hidden; }
+        .acc-header { padding: 20px; cursor: pointer; display: flex; justify-content: space-between; background: rgba(0,0,0,0.5); font-weight: bold; }
+        .acc-content { padding: 0 20px; max-height: 0; overflow: hidden; transition: 0.4s ease; color: #ddd; white-space: pre-line; }
+        .acc-item.active .acc-content { padding: 20px; max-height: 4000px; border-top: 1px solid var(--primary); }
+
+        .btn-main { background: var(--primary); color: white; border: none; padding: 15px 40px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-main:hover { box-shadow: 0 0 20px var(--primary); transform: scale(1.05); }
+        .btn-main:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .form-sub-title { color: var(--primary); font-size: 1.3rem; margin: 30px 0 15px 0; border-right: 4px solid var(--primary); padding-right: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="video-background">
+        <video autoplay muted loop playsinline preload="auto">
+            <source src="https://github.com/alahmdslwy62-cpu/city-assets/raw/refs/heads/main/JC_CFW_.mov" type="video/quicktime">
+            <source src="https://github.com/alahmdslwy62-cpu/city-assets/raw/refs/heads/main/JC_CFW_.mov" type="video/mp4">
+        </video>
+    </div>
+    <div class="video-overlay"></div>
+
+    <nav class="navbar">
+        <div class="logo">
+            <img src="https://cdn.discordapp.com/attachments/1419440733001089036/1479946238374838534/800.gif?ex=69b3d197&is=69b28017&hm=92c721ef3052809506e7076e7dae0f04b73729152aa52f28b886aa97449207a5&" alt="Justice City Logo">
+        </div>
+        <ul class="nav-links">
+            <li><a onclick="show('home')">الرئيسية</a></li>
+            <li><a onclick="scrollToStreamers()">صناع المحتوى</a></li>
+            <li><a onclick="show('rules')">القوانين</a></li>
+            <li><a onclick="show('apply')">التفعيل</a></li>
+        </ul>
+    </nav>
+
+    <div id="home" class="content-section active">
+        <div class="hero">
+            <div>
+                <h1>Justice City RP | مدينه العدالة</h1>
+                <p>حياكم الله في سيرفر Justice City RP نحاول تقديم افضل تجربه للرول بلاي في الشرق الاوسط انضم الينا و ابدأ قصتك الان</p>
+                <button class="btn-main" onclick="show('apply')">قدم طلب التفعيل الآن</button>
+            </div>
+        </div>
+
+        <div class="container" id="streamers-section">
+            <div class="streamers-container">
+                <h2 class="section-title" style="border:none; color:#ffffff;">شاهد أفضل البثوث</h2>
+                <div class="streamers-grid">
+                    <a href="https://kick.com/maacseky" target="_blank" class="s-card-link">
+                        <div class="s-card">
+                            <div class="s-circle">
+                                <img src="https://files.kick.com/images/user/76068147/profile_image/conversion/d0746619-1817-4062-83cc-496aba871cd1-fullsize.webp" alt="maacseky">
+                            </div>
+                            <span>maacseky</span>
+                        </div>
+                    </a>
+
+                    <a href="https://kick.com/abuhema" target="_blank" class="s-card-link">
+                        <div class="s-card">
+                            <div class="s-circle">
+                                <img src="https://files.kick.com/images/user/47238994/profile_image/conversion/534ec3db-f0ad-4b3e-a253-db083acaab49-fullsize.webp" alt="abuhema">
+                            </div>
+                            <span>abuhema</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="rules" class="content-section">
+        <div class="container">
+            <h2 class="rules-main-title">قوانين المدينة</h2>
+            <div class="acc-item">
+                <div class="acc-header" onclick="toggleAcc(this)">القوانين العامة <span>+</span></div>
+                <div class="acc-content">**`القوانين العامه `**
+
+**العمر المسموح للتفعيل هو 17+ ولن يتم تفعيل من هم اقل سنا
+1. يمنع التواصل الغير شرعي " Meta Gaming " . 
+2. ممنوع استخدام المركبة ك سلاح " VDM " . 
+3. ممنوع القتل العشوائي " RDM " . 
+4. يجب بناء كاركتر خاص فيك وتقمصه بشكل ممتاز بالاقوال والافعال . 
+5. يمنع اهانة الشخص المسقط او تحريكه بأي حال من الأحوال الا في حاله المساعده .
+6. يمنع انتحال ملابس الشرطه والاسعاف .
+7. يمنع الخروج عن الرول بلاي داخل السيرفر لأي سبب من الاسباب .
+8. في حال اسقطت يحق لك التحدث عن الالم فقط ويمنع التحدث طبيعي .
+9. يمنع استخدام القلتشات او الثغرات البرمجيه والهاك وعقوبتها باند نهائي .
+11. يمنع اي اتفاق خارج الرول بلاي .
+12. يجب تشغيل برنامج التصوير مع الصوت اثناء اللعب ( 20د ) .
+13. يمنع التدخل في سيناريو قائم .
+14. يمنع على المسعفين التواجد في مكان طلق نار الا بعد التأكد ان المكان خالي .
+15. ترابط الشخصيه الاولى مع الثانيه ممنوع .
+16. الشخصنه ممنوعه منعا باتا بجميع انواعها .
+17. يمنع منعاً باتا لبس عدة الغوص خارج البحر .
+19. يجب إحترام الجميع والتعامل معهم على مايقتضيه الواقع ويمنع إهانتهم أو إستفزازهم بطرق غير أخلاقية ويمنع الكلام الجنسي .
+20. في حال تحللت يجب عليك اخر ٥ دقائق الا في حال تم تذكيرك بما حدث 
+
+21. في حال انك تحللت في حاله يمنع منعا باتاً الرجوع الى موقع الحاله
+22. التعرف على الشخص يكون عن طريق الشكل ويمنع التعرف عليه من صوته .
+23. يجب عليك أن تضع سلامتك وسلامة زميلك في المقام الأول عند التعرّض لأي تهديد، وخاصة في الحالات التي لا تملك فيها القدرة على المقاومة
+24. يمنع استخدام اي ملف يضر بيئة اللعب .
+25. يمنع خطف او تعرّض كل من , المسعفين - المحامين - العقاري - الاعلاميين
+26. يمنع سرقة اغراض الشرطة او المسعفين .
+27. يمنع التربص للموظفين الحكوميين وانتظار الشخص عند مقر الوظيفة او نقاط التوقف بهدف خطفه .
+28. يمنع ازعاج موظفين المطاعم والورش والعساكر والمسفعين في اماكن العمل او التلفظ عليهم .
+29. يمنع الاحتماء والاستفزاز بالمناطق الآمنة ، وفي حال الاحتماء يحق لك استكمال السيناريو في حالة الخطف فقط ويستثناء بهذا المناطق الامنة التالية مركز الشرطة و المستشفى و شقق المواطنين .
+30. يمنع حمل اللاعب اثناء قياده  المركبة ( السائق ) وايضا اثناء وجود اطلاق نار ( فايت ) .
+31. في حال فقدان اربع اطارات من المركبة يمنع استكمال قيادتها و يمكنك تكمله السيناريو على الاقدام ان وجد .
+32. يمنع التعرف على الاشخاص من خلال اعطاء ايتم او الايدي منعا باتا .
+33. يجب عليك اخذ جميع المواقف الجدية بشكل جدي مثل: مواجهة عسكري او محامي او مسعف .
+34. جميع الوظايف الحكومية تعتبر مناطقها ( آمنة )
+36. يمنع سرقة او استعمال الطائرات
+37. يمنع بيع الممنوعات او التلميح لها في المناطق الامنة او نشرها على مواقع التواصل الاجتماعي
+38. يمنع السرقة بشكل تام في المناطق الآمنه
+39. استخدام الاوامر او الايموتات وانت مسقط ممنوع
+40.يُمنع الدخول أو التجول في المناطق الخطرة، مثل مواقع السرقات أو أماكن إطلاق النار.
+مثال: التجول أمام موقع سرقة صرافة بعد أن طلبت منك الشرطة مغادرة المنطقة.
+41.في حال حصل مخالفه من احد الاشخاص او اذا كان السيناريو خاطئ يستكمل السيناريو حتى النهايه ثم التوجه للدعم الفني**
+</div>
+            </div>
+            <div class="acc-item">
+                <div class="acc-header" onclick="toggleAcc(this)"> الاماكن الامنه <span>+</span></div>
+                <div class="acc-content">**`قوانين المناطق الامنة**`**
+・تعريف المناطق الآمنة:
+
+هي المناطق التي يمنع فيها عمل اي نشاط اجرامي او عمليات النصب و الاحتيال و يجب التعامل بداخلها بشكل جيد .
+
+
+المناطق الآمنة هي: الحديقه العامه, المستشفيات، مراكز الشرطة، المطاعم و الكافيهات، السجن، مناطق الوظائف، معارض السيارات، .كراجات التعديل الخاصة، جميع الفنادق. كراج التعديل العام , وأيضًا المواقف التابعة لها.
+
+
+(أي منطقة غير مذكورة تُعتبر منطقة عامة).
+
+
+・ويُمنع استدراج الشرطة أو المواطنين خارج المناطق الآمنة، كما يُمنع تهديد أو خطف المسعفين منعًا باتًا مهما كانت الظروف.
+
+・ جميع المناطق الآمنة والعامة لا تُعتبر آمنة في حال الهروب إليها، ويُسمح باستكمال السيناريو داخلها، ما عدا مراكز الشرطة والمستشفيات.
+
+・ يُمنع المتاجرة بالممنوعات أو النصب والاحتيال في المناطق الآمنة.
+
+・ يُمنع الهروب و الاختباء في الملكيات الخاصة بعد فعل عمل اجرامي الا بعد مرور اكثر من 10 دقائق.
+
+・ يُمنع اثارة المشاكل او افتعال جدال في المناطق الامنة.**
+            </div>
+</div>
+            <div class="acc-item">
+                <div class="acc-header" onclick="toggleAcc(this)"> قوانين الاجرام <span>+</span></div>
+                <div class="acc-content">`قوانين الإجرام`
+
+
+**・ يُمنع الاتفاق مع أي شخص ليصبح رهينة.
+
+・ يُمنع خطف المواطنين بدون سبب واضح.
+
+・ يُمنع مقاومة السلاح الناري بسلاح أبيض مهما كانت الحالة، كما يُمنع مقاومة أي سلاح ثقيل بسلاح خفيف.
+
+・ يُمنع مقاومة الخاطفين اذا كان عددهم مطابق للقواعد .
+
+・ يُمنع تلويت العسكري  .
+
+・ يُمنع مقاومة الخاطف في حال كانت يداك خاليتين.
+
+・ يُمنع خطف العسكري أو المواطن المسقط أو الميت.
+
+・ يجب التوجه إلى السرقة بعد خطف الرهينة، وأقصى مدة لبقاء الرهينة قبل بدء السرقة هي 20 دقيقة .
+
+・ يُمنع خطف العسكري أثناء الاستيقاف المروري أو إطلاق النار عليه .
+
+・ يُمنع خطف أصحاب الوظائف الحكومية مثل: المسعف، سائق التاكسي، سائق السطحة، و موظفين المطاعم و الورش .... إلخ .
+
+・ يُمنع فعل أي عمل اجرامي اثناء وجودك في وظيفه او استعمال المركبات المخصصه للوظائف في الاعمال الاجراميه .
+
+・ يُمنع طلب هروب آمن لأكثر من 10 دقائق .
+
+・يُمنع استخدام سيارات الشرطة أو الإسعاف في أي عمل إجرامي .
+
+・يُمنع تنفيذ العمليات الإجرامية داخل المناطق الآمنة، باستثناء السيناريوهات الموافق عليها من قبل الطاقم الإداري .
+
+・ يُمنع المطالبة بطلبات غير واقعية أو غير ممكنة أثناء التفاوض .
+
+・يمنع سرقة اي سرقة من دون رهينة ماعدا سرقة البقالة و المتزل يسمح سرقتها حتى في حالت عدم وجود رهينة .
+يُ
+・يُمنع تلويت المواطنين منعاً باتاً .
+
+・يُمنع خطف رهينة بهدف التوجه إلى السجن والتفاوض مع العساكر لإطلاق سراح سجين .
+
+・يُمنع الاعتداء على مفاوض الشرطة أو مفاوض المجرمين أثناء السيناريو .
+
+・يُمنع على الرهينة المشاركة في سيناريو الخطف بأي شكل من الأشكال .
+
+・ يُمنع على الأفراد أو الجماعات البقاء في موقع السرقة بعد تنفيذها لأي سبب كان، سواء للتفاوض أو غيره .
+
+・يُمنع استعمال أي "إيموت" مثل إيموتات الباركور أو السلايد،  .
+
+・يُسمح بطلب واحد فقط على كل رهينة .
+
+・في حال تم إسقاطك، يُمنع تحديث أو إعطاء "كول أوت" بأي طريقة .
+
+・ يجب عليك قبل بدء السرقة التخطيط الجيد ووضع خطة محكمة .
+
+・يُمنع افتعال قتال بدون سبب واضح .
+
+・ يُمنع التفاوض على رهينة غير متواجدة في موقع السرقة .
+
+・ في حال خالفت الرهينة الفوانين و غادرت اللعبة تستكمل السرقة بشكل طبيعي .
+
+・يجب أن يكون التهديد واضحًا وصريحًا؛ ويُمنع التهديد وأنت داخل مركبة أو دراجة نارية أو بدون توجيه السلاح.
+
+・ يُسمح بتهديد الأشخاص في حال كان الجميع داخل نفس المركبة.
+
+・ عدد التدخل الخارجي يكون زائد ب 3 اشخاص عن العدد المسموح فيه داخل السرقة .
+**
+
+**・[عدد الاشخاص بالسرقات]
+
+Store robbery - [1-3]
+
+House Robbery - [2-3]
+
+Ammunition store - [2-4]
+
+Truck robbery - [3-5]
+
+Laundromat - [4-6]
+
+Fleeca Bank - [5-7]
+
+Cash Exchange - [5-8]
+
+Blaine County - [8-10]
+
+Maze Bank - [8-12]**
+</div>
+            </div>
+            <div class="acc-item">
+                <div class="acc-header" onclick="toggleAcc(this)"> المطاعم الورش <span>+</span></div>
+                <div class="acc-content">`**قوانين المطاعم و الورش**`
+
+**1- يجب احترام العاملين في المطاعم و الورش وعدم تقديم الاساءات لهم او الاستهزاء بهم .
+
+2- يمنع اثاره الصخب او المشاكل مع الموظفين او المواطين داخل المحل او خارجه .
+
+3- يمنع سرقه طعام الزبائن الاخرين .
+
+4- يمنع تعطيل المركبات المتواجده في الورشه او محاولة تدميرها .
+
+5- يمنع المجادله في الأسعار في المطاعم و الورش .
+
+6- يمنع خطف الموظفين اثناء عملهم الرسمي .
+
+7- يمنع البيع خارج المطعم دون وجود عربة طعام خاصة .
+
+8- في حال حدوث مشكله داخل او خارج المطعم مثل عرقله الحركه المروريه او اشتباك بين مواطين يحق للعاملين ابلاغ الشرطه و إيقاف البيع مؤقت .
+
+9- يمنع المتاجره بالوجبات بين المواطين و المكان المسموح شراء الطعام منه هي المطاعم .
+
+10- يجب على الموظفين البيع بالسعر الرسمي و عدم عمل أي خصم دون شراكه رسميه مع جهه حكوميه 
+</div>
+            </div>
+            <center><button class="btn-main" style="width: auto; margin-top: 20px;" onclick="show('home')">رجوع للرئيسية</button></center>
+        </div>
+    </div>
+
+    <div id="apply" class="content-section">
+        <div class="container">
+            <form id="whitelistForm" class="form-card">
+                <h2 class="section-title">نموذج الانضمام للمدينة</h2>
+                
+                <div class="form-sub-title">الجزء الاول: الأسئلة العامة واسئلة الشخصية</div>
+                
+                <div class="form-group">
+                    <label>شرفنا باسمك وعمرك الحقيقيين؟ *</label>
+                    <input type="text" id="real_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>اسم الشخصية الأول والأخير وتاريخ ميلادها والمنشئ واللغة الخاصه بالشخصية؟ *</label>
+                    <input type="text" id="char_info" required>
+                </div>
+
+                <div class="form-group">
+                    <label>ماهي قصة الشخصية؟ ( لاتقل عن 5 اسطر ولا تزيد عن 10 اسطر )</label>
+                    <textarea rows="6" id="char_story" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>ماهي ايجابيات وسلبيات الشخصية من القصة؟ *</label>
+                    <input type="text" id="char_traits" required>
+                </div>
+
+                <div class="form-group">
+                    <label>هل لديك خبرة سابقة في تقمص الشخصيات؟ اكتب عنها بالتفصيل *</label>
+                    <textarea rows="4" id="experience" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>ماهوا سبب رغبتك في دخول المدينة؟ *</label>
+                    <input type="text" id="reason" required>
+                </div>
+
+                <div class="form-sub-title">الجزء الثاني: المواقف (يرجى ربط تصرفاتك بشخصيتك)</div>
+
+                <div class="form-group">
+                    <label>موقف حي خطير وشحنة مخدرات؟ *</label>
+                    <textarea rows="3" id="scenario_1" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>طرق قانونية لسداد دين عصابة؟ *</label>
+                    <textarea rows="3" id="scenario_2" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>موقف الرهينة وسائق التاكسي؟ *</label>
+                    <textarea rows="4" id="scenario_3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>حل لإنقاذ البيت المرهون؟ *</label>
+                    <textarea rows="3" id="scenario_4" required></textarea>
+                </div>
+
+                <center>
+                    <button type="submit" id="submitBtn" class="btn-main" style="width: 100%; margin-top: 20px;">تقديم</button>
+                    <button type="button" class="btn-main" style="margin-top: 15px; background: #333; font-size: 0.9rem;" onclick="show('home')">إلغاء والعودة للرئيسية</button>
+                </center>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const WEBHOOK_URL = "https://discordapp.com/api/webhooks/1481696305758601348/szVYoZO5X5LADyWCWWOaeQUBAriuJFz3ubrOwL6ZrIpBYy1W4esL18fGYHHkKn_RZNZV";
+
+        function show(id) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function scrollToStreamers() {
+            show('home');
+            setTimeout(() => {
+                const element = document.getElementById('streamers-section');
+                if(element) element.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        function toggleAcc(header) {
+            header.parentElement.classList.toggle('active');
+        }
+
+        // معالجة إرسال النموذج إلى الديسكورد
+        document.getElementById('whitelistForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = "جاري الإرسال...";
+
+            const payload = {
+                username: "Justice City Applications",
+                embeds: [{
+                    title: "طلب تقديم جديد لمدينة Justice City",
+                    color: 16711680, // أحمر
+                    fields: [
+                        { name: "الاسم والعمر الحقيقي", value: document.getElementById('real_name').value },
+                        { name: "معلومات الشخصية", value: document.getElementById('char_info').value },
+                        { name: "قصة الشخصية", value: document.getElementById('char_story').value },
+                        { name: "الإيجابيات والسلبيات", value: document.getElementById('char_traits').value },
+                        { name: "الخبرة السابقة", value: document.getElementById('experience').value },
+                        { name: "سبب الانضمام", value: document.getElementById('reason').value },
+                        { name: "موقف الشحنة", value: document.getElementById('scenario_1').value },
+                        { name: "سداد الدين", value: document.getElementById('scenario_2').value },
+                        { name: "موقف الرهينة", value: document.getElementById('scenario_3').value },
+                        { name: "البيت المرهون", value: document.getElementById('scenario_4').value }
+                    ],
+                    timestamp: new Date()
+                }]
+            };
+
+            fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert("تم إرسال طلبك بنجاح! انتظر الرد في الديسكورد.");
+                    document.getElementById('whitelistForm').reset();
+                    show('home');
+                } else {
+                    alert("حدث خطأ أثناء الإرسال، يرجى المحاولة لاحقاً.");
+                }
+            })
+            .catch(err => {
+                alert("خطأ في الاتصال: " + err);
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerText = "تقديم";
+            });
+        });
+    </script>
+</body>
+</html>
